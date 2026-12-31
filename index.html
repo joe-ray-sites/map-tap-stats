@@ -11,8 +11,38 @@
 <meta name="apple-mobile-web-app-title" content="Tap That Map">
 <meta name="theme-color" content="#0b57c4">
 <style>body{margin:0;background:#fff}</style>
+<script>(function(){try{var d=new Date(),t=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),seen=localStorage.getItem('mt-splash-date')===t;if(/[?&]splash\b/.test(location.search))seen=false;if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches)return;localStorage.setItem('mt-splash-date',t);if(history.scrollRestoration)history.scrollRestoration='manual';document.documentElement.classList.add('pre-splash')}catch(e){}})()</script>
+<style>#splash{display:none}
+.pre-splash #splash{display:block;position:fixed;inset:0;z-index:1000;background:#0b57c4;cursor:pointer;transition:opacity .5s ease;touch-action:none}
+#splash canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#splash.is-3d{background:none!important}#splash.is-3d canvas{opacity:1}#splash.hide{opacity:0!important;pointer-events:none}
+.pre-splash .hero .in>*,.pre-splash .hero .lock span,.pre-splash .mt-menu{opacity:0}
+.landed .hero .lock span,.landed .mt-kick{animation:mtIn .7s cubic-bezier(.2,.9,.25,1.12) both}
+.landed .hero .lock .l1{animation-delay:.06s}.landed .hero .lock .l2{animation-delay:.14s}.landed .hero .lock .l3{animation-delay:.22s}
+.landed .mt-menu{animation:mtFade .5s .3s both}
+@keyframes mtIn{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}@keyframes mtFade{from{opacity:0}to{opacity:1}}</style>
+<script>if(document.documentElement.classList.contains('pre-splash'))document.write('<link rel="modulepreload" href="assets/splash/splash3d.js"><link rel="modulepreload" href="assets/splash/three.module.min.js">')</script>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><canvas></canvas></div>
+<script>(function(){
+var root=document.documentElement,el=document.getElementById('splash');
+if(!root.classList.contains('pre-splash')){el.remove();return}
+var scene=null,show=null,over=false,started=false,rush=false,block=function(e){e.preventDefault()};
+el.addEventListener('wheel',block,{passive:false});el.addEventListener('touchmove',block,{passive:false});
+function hurry(){rush=true;if(show)show.hurry()}
+el.addEventListener('pointerdown',hurry);addEventListener('keydown',hurry);
+function land(){if(over)return;over=true;removeEventListener('keydown',hurry);el.classList.add('hide');root.classList.add('landed');el.style.display='block';root.classList.remove('pre-splash');el.style.cssText+=';position:fixed;inset:0;z-index:1000;transition:opacity .5s ease'+(started?'':';background:#0b57c4');setTimeout(clear,900);setTimeout(function(){root.classList.remove('landed')},1600)}
+function clear(){if(scene){try{scene.dispose()}catch(e){}scene=null}if(el.parentNode)el.remove()}
+function spot(){var a=document.querySelector('.hero .art').getBoundingClientRect(),h=document.querySelector('.hero').getBoundingClientRect(),c=el.getBoundingClientRect();
+return{x:a.left-c.left+a.width/2,y:a.top-c.top+a.height/2,s:Math.max(a.width/1200,a.height/480),floor:h.bottom-c.top}}
+addEventListener('DOMContentLoaded',function(){
+var fonts=document.fonts&&document.fonts.ready||Promise.resolve();
+Promise.all([import('./assets/splash/splash3d.js'),Promise.race([fonts,new Promise(function(r){setTimeout(r,1500)})])]).then(function(m){return over?null:m[0].create(el.querySelector('canvas'),spot)}).then(function(s){
+if(!s)return;scene=s;if(over)return clear();started=true;s.resize();s.renderAt(0);el.classList.add('is-3d');show=s.play(land,function(){});if(rush)show.hurry()}).catch(land)});
+setTimeout(function(){if(!started)land()},6000);   // slow connection or no WebGL: go straight in
+setTimeout(land,15000);                              // never trap anyone behind it
+})()</script>
 <nav class="mt-menu"><details><summary>☰ Menu</summary><a href="index.html">Standings</a><a href="personalities.html">Personalities</a><a href="style-guide.html">Style guide</a></details></nav>
 <style>.mt-menu{position:absolute;top:16px;right:16px;z-index:50;font:700 16px 'Sign Text',Arial,sans-serif}.mt-menu summary{list-style:none;cursor:pointer;background:#0d0b14;color:#fff;border-radius:20px 20px 20px 0;padding:11px 18px}.mt-menu summary::-webkit-details-marker{display:none}.mt-menu a{display:block;background:#fff;color:#0d0b14;text-decoration:none;padding:12px 18px;min-width:160px}.mt-menu a:hover{background:#ffd01f}.mt-menu a+a{border-top:1px solid #d9d6e2}.mt-menu details[open] a:first-of-type{margin-top:6px;border-radius:20px 20px 0 0}.mt-menu a:last-of-type{border-radius:0 0 20px 0}.mt-menu :focus-visible{outline:3px solid #ffd01f;outline-offset:2px}</style>
 <style>
