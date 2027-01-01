@@ -331,5 +331,10 @@ dash.draw('log', (el) => {
     names.forEach((n) => { const c = d.cards.find((x) => x.player === n), w = d.winners.includes(n); const td = esc(tr, 'td', c ? c.total : '·', w ? 'red' : ''); if (w) { td.style.fontWeight = '700'; td.style.background = '#ffe45c'; } }); });
 });
 })();</script>
+<script>(function(){   // the drawn globe and rings come to life once the page is open
+if(matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData))return;
+function go(){if(document.getElementById('splash'))return setTimeout(go,150);
+import('./assets/hero/hero3d.js').then(function(m){m.create(document.getElementById('hero'),document.querySelector('#hero .art')).play()}).catch(function(){})}
+if(document.readyState==='complete')go();else addEventListener('load',go)})()</script>
 </body>
 </html>

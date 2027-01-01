@@ -351,5 +351,6 @@ dash.draw('log', (el) => {
     names.forEach((n) => { const c = d.cards.find((x) => x.player === n), w = d.winners.includes(n); const td = esc(tr, 'td', c ? c.total : '·', w ? 'red' : ''); if (w) { td.style.fontWeight = '700'; td.style.background = '#ffe45c'; } }); });
 });
 })();</script>
+
 </body>
 </html>

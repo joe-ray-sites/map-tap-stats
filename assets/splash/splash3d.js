@@ -152,24 +152,11 @@ const FIELD = `
     gl_FragColor = vec4(c, al) / float(AA);
   }`;
 
-export async function create(canvas, anchor) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.autoClear = false;
-  const trash = [], keep = (x) => { trash.push(x); return x; };
-  const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(0, 1, 1, 0, -4000, 4000);
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-  const u = Object.fromEntries(['uU', 'uT', 'uA', 'uB', 'uS', 'uGrow', 'uHalo', 'uExtra', 'uWipe', 'uFloor'].map((n) => [n, { value: 0 }]));
-  Object.assign(u, { map: { value: keep(await tiles()) }, uC: { value: new THREE.Vector2() }, uRes: { value: new THREE.Vector2(1, 1) } });
-  const field = new THREE.Mesh(keep(new THREE.PlaneGeometry(2, 2)), keep(new THREE.ShaderMaterial({
-    uniforms: u, defines: { AA: dpr > 1.4 ? 2 : 4 }, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
-    vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: FIELD,
-  })));
-  field.frustumCulled = false; field.renderOrder = -1; scene.add(field);
-
+/* Shared with the homepage globe (assets/hero/hero3d.js). keep() collects what has to be disposed of later. */
+export function buildTrophy(keep) {
   /* ── the trophy, in the drawing's units: globe radius 50, centred on 0,0 ── */
   const depth = { value: 0 };                       // 0 = flat like the drawing, 1 = lit and solid
-  const trophy = new THREE.Group(), tilt = new THREE.Group(), ball = new THREE.Group(); scene.add(trophy); trophy.add(tilt); tilt.add(ball);
+  const trophy = new THREE.Group(), tilt = new THREE.Group(), ball = new THREE.Group(); trophy.add(tilt); tilt.add(ball);
   const globe = new THREE.Mesh(keep(new THREE.SphereGeometry(50, 96, 64)), keep(new THREE.ShaderMaterial({
     uniforms: { map: { value: keep(skin()) }, depth },
     vertexShader: `varying vec2 vUv; varying vec3 vN; void main(){ vUv = uv; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
@@ -198,6 +185,25 @@ export async function create(canvas, anchor) {
   lathe([[14, -72], [9.5, -69.5], [7, -66], [6, -61], [6, -46]], metal('#c98a1c'));
   lathe([[36, -72.4], [30, -72.2], [0, -72.2]], gold);
   lathe([[0, -77], [38, -77], [38, -75.4], [36.4, -72.6], [36, -72.4]], metal('#a86f10'));
+  return { trophy, tilt, ball, pins, depth };
+}
+
+export async function create(canvas, anchor) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.autoClear = false;
+  const trash = [], keep = (x) => { trash.push(x); return x; };
+  const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(0, 1, 1, 0, -4000, 4000);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  const u = Object.fromEntries(['uU', 'uT', 'uA', 'uB', 'uS', 'uGrow', 'uHalo', 'uExtra', 'uWipe', 'uFloor'].map((n) => [n, { value: 0 }]));
+  Object.assign(u, { map: { value: keep(await tiles()) }, uC: { value: new THREE.Vector2() }, uRes: { value: new THREE.Vector2(1, 1) } });
+  const field = new THREE.Mesh(keep(new THREE.PlaneGeometry(2, 2)), keep(new THREE.ShaderMaterial({
+    uniforms: u, defines: { AA: dpr > 1.4 ? 2 : 4 }, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
+    vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: FIELD,
+  })));
+  field.frustumCulled = false; field.renderOrder = -1; scene.add(field);
+
+  const { trophy, tilt, ball, pins, depth } = buildTrophy(keep); scene.add(trophy);
 
   let w = 1, h = 1, from, to;
   function resize() {
